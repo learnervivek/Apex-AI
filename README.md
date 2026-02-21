@@ -103,7 +103,7 @@
 ## 📁 Project Structure
 
 ```
-fproject/
+Apex-AI/
 ├── index.html                   # Vite entry point
 ├── vite.config.js               # Vite configuration
 ├── package.json                 # Frontend dependencies
@@ -213,7 +213,7 @@ The backend will start at **http://localhost:5001**
 Open a new terminal tab:
 
 ```bash
-cd fproject       # root directory
+cd Apex-AI        # root directory
 npm install
 npm run dev
 ```
