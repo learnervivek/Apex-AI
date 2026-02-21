@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
     Activity,
@@ -31,13 +31,27 @@ export function DashboardLayout() {
     const location = useLocation()
     const navigate = useNavigate()
 
-    const userInfoString = localStorage.getItem('userInfo')
-    const userInfo = userInfoString ? JSON.parse(userInfoString) : null
-    const userName = userInfo?.name || 'Athlete'
-    const userShortName = userInfo?.name
-        ? `${userInfo.name.split(' ')[0]} ${userInfo.name.split(' ').length > 1 ? userInfo.name.split(' ')[1][0] + '.' : ''}`.trim()
+    const [profile, setProfile] = useState(() => {
+        const s = localStorage.getItem('userInfo')
+        return s ? JSON.parse(s) : {}
+    })
+
+    // Re-read from localStorage whenever Settings saves
+    useEffect(() => {
+        const onUpdate = () => {
+            const s = localStorage.getItem('userInfo')
+            if (s) setProfile(JSON.parse(s))
+        }
+        window.addEventListener('profile-updated', onUpdate)
+        return () => window.removeEventListener('profile-updated', onUpdate)
+    }, [])
+
+    const userName = profile?.name || 'Athlete'
+    const userShortName = profile?.name
+        ? `${profile.name.split(' ')[0]} ${profile.name.split(' ').length > 1 ? profile.name.split(' ')[1][0] + '.' : ''}`.trim()
         : 'Athlete'
-    const userEmail = userInfo?.email || ''
+    const userEmail = profile?.email || ''
+    const profileImage = profile?.profileImage || ''
 
     const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark")
 
@@ -90,10 +104,10 @@ export function DashboardLayout() {
                 transition={{ type: "spring", bounce: 0, duration: 0.4 }}
                 className="fixed md:sticky top-0 left-0 z-[60] md:z-50 h-screen w-64 glass border-r border-border/40 flex flex-col"
             >
-                <div className="p-6 hidden md:flex items-center gap-2">
+                <Link to="/" className="p-6 hidden md:flex items-center gap-2 hover:opacity-80 transition-opacity">
                     <Activity className="h-8 w-8 text-brand-500" />
                     <span className="font-bold text-2xl tracking-tight">ApexAI</span>
-                </div>
+                </Link>
 
                 <nav className="flex-1 px-4 py-8 md:py-4 space-y-2">
                     {navigation.map((item) => {
@@ -154,11 +168,15 @@ export function DashboardLayout() {
                                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                                 className="flex items-center gap-3 p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors pr-3"
                             >
-                                <img
-                                    src="https://i.pravatar.cc/150?img=11"
-                                    alt="Profile"
-                                    className="h-9 w-9 rounded-full object-cover border-2 border-brand-500"
-                                />
+                                <div className="h-9 w-9 rounded-full overflow-hidden border-2 border-brand-500 flex-shrink-0">
+                                    {profileImage ? (
+                                        <img src={profileImage} alt="Profile" className="h-full w-full object-cover" />
+                                    ) : (
+                                        <div className="h-full w-full bg-brand-500/20 flex items-center justify-center text-brand-500 font-bold text-sm">
+                                            {userName.charAt(0).toUpperCase()}
+                                        </div>
+                                    )}
+                                </div>
                                 <span className="text-sm font-semibold max-w-[100px] truncate">
                                     {userShortName}
                                 </span>

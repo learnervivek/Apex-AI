@@ -10,6 +10,8 @@ import { Signup } from "./pages/Signup"
 import { DashboardLayout } from "./layouts/DashboardLayout"
 import { Dashboard } from "./pages/Dashboard"
 import { Workouts } from "./pages/Workouts"
+import { Analytics } from "./pages/Analytics"
+import { Settings } from "./pages/Settings"
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 
 function LandingLayout() {
@@ -42,8 +44,8 @@ function App() {
                         <Route path="/dashboard" element={<DashboardLayout />}>
                             <Route index element={<Dashboard />} />
                             <Route path="workouts" element={<Workouts />} />
-                            <Route path="analytics" element={<div className="p-8"><h1 className="text-3xl font-bold">Analytics</h1></div>} />
-                            <Route path="settings" element={<div className="p-8"><h1 className="text-3xl font-bold">Settings</h1></div>} />
+                            <Route path="analytics" element={<Analytics />} />
+                            <Route path="settings" element={<Settings />} />
                         </Route>
                     </Routes>
                 </BrowserRouter>

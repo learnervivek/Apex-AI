@@ -1,14 +1,22 @@
 import { Moon, Sun, Menu, X, Activity } from "lucide-react"
 import { useState } from "react"
 import { useTheme } from "./ThemeProvider"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 
 export function Navbar() {
     const [isOpen, setIsOpen] = useState(false)
     const { theme, setTheme } = useTheme()
+    const navigate = useNavigate()
+
+    const isLoggedIn = !!localStorage.getItem("userInfo")
 
     const toggleTheme = () => {
         setTheme(theme === "dark" ? "light" : "dark")
+    }
+
+    const handleSignOut = () => {
+        localStorage.removeItem("userInfo")
+        navigate("/login")
     }
 
     const navLinks = [
@@ -53,9 +61,29 @@ export function Navbar() {
                                 )}
                             </button>
 
-                            <Link to="/login" className="bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg shadow-brand-500/25 active:scale-95">
-                                Login
-                            </Link>
+                            {isLoggedIn ? (
+                                <div className="flex items-center gap-3">
+                                    <Link
+                                        to="/dashboard"
+                                        className="bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg shadow-brand-500/25 active:scale-95"
+                                    >
+                                        Go to Dashboard
+                                    </Link>
+                                    <button
+                                        onClick={handleSignOut}
+                                        className="text-sm font-medium text-foreground/70 hover:text-red-500 transition-colors"
+                                    >
+                                        Sign Out
+                                    </button>
+                                </div>
+                            ) : (
+                                <Link
+                                    to="/login"
+                                    className="bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg shadow-brand-500/25 active:scale-95"
+                                >
+                                    Login
+                                </Link>
+                            )}
                         </div>
                     </div>
 
@@ -95,10 +123,32 @@ export function Navbar() {
                                 {link.name}
                             </a>
                         ))}
-                        <div className="px-3 py-3">
-                            <Link to="/login" className="block text-center w-full bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg shadow-brand-500/25">
-                                Login
-                            </Link>
+                        <div className="px-3 py-3 space-y-2">
+                            {isLoggedIn ? (
+                                <>
+                                    <Link
+                                        to="/dashboard"
+                                        onClick={() => setIsOpen(false)}
+                                        className="block text-center w-full bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg shadow-brand-500/25"
+                                    >
+                                        Go to Dashboard
+                                    </Link>
+                                    <button
+                                        onClick={handleSignOut}
+                                        className="block text-center w-full text-sm font-medium text-red-500 hover:bg-red-500/10 px-5 py-2.5 rounded-full transition-colors"
+                                    >
+                                        Sign Out
+                                    </button>
+                                </>
+                            ) : (
+                                <Link
+                                    to="/login"
+                                    onClick={() => setIsOpen(false)}
+                                    className="block text-center w-full bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg shadow-brand-500/25"
+                                >
+                                    Login
+                                </Link>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -1,6 +1,6 @@
 # ⚡ ApexAI — AI-Based Training Platform for Athletes
 
-> A full-stack, AI-powered sports performance platform built for athletes and coaches. Features JWT authentication, personalized workout generation, performance analytics, coach management, and a sleek animated React frontend.
+> A full-stack, AI-powered sports performance platform built for athletes and coaches. Features JWT authentication, personalized workout generation, deep performance analytics, coach management, profile settings, and a sleek animated React frontend.
 
 ![Tech Stack](https://img.shields.io/badge/React-JSX-61DAFB?logo=react) ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js) ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb) ![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtoken) ![Vite](https://img.shields.io/badge/Build-Vite-646CFF?logo=vite)
 
@@ -19,6 +19,7 @@
   - [Performance Routes](#performance-routes)
   - [Training Routes](#training-routes)
   - [Coach Routes](#coach-routes)
+  - [Profile Routes](#profile-routes)
 - [Frontend Pages](#-frontend-pages)
 - [Role-Based Access](#-role-based-access)
 
@@ -33,6 +34,7 @@
 - JWT stored in `localStorage` for persistent sessions
 - Automatic redirection to dashboard after auth
 - **Sign Out** clears session and redirects to Login
+- Auth-aware landing page navbar — shows **Go to Dashboard** when logged in
 
 ### 📊 Athlete Dashboard
 - **AI Readiness Score** — personalized performance indicator (0–100)
@@ -51,9 +53,23 @@
 - Exercise preview thumbnails with set counters
 
 ### 📈 Performance Analytics
-- Log daily performance entries (`aiScore`, `trainingLoad`, `injuryRisk`)
-- Retrieve last 7 days grouped by weekday for Recharts graph rendering
-- Summary endpoint for the latest indicator snapshot
+- **Line Chart** — AI readiness score progress over time
+- **Bar Chart** — weekly training load per day
+- **Radar Chart** — skill profile across 6 dimensions (Endurance, Strength, Speed, Recovery, Consistency, Mental Focus)
+- **Monthly Comparison Cards** — sessions, avg score, avg load, injury risk with % change vs last month
+- **Score vs Load Correlation** — dual-axis line chart overlay
+- Falls back to rich demo data when no real data exists yet
+
+### 👤 Profile & Settings
+- **Upload profile image** (base64, previewed instantly)
+- **Edit athlete details** — name, bio, email
+- **Select sport** from 15 sport options
+- **Set training goals** — add/remove goal tags
+- **Athlete stats sliders** — Stamina, Speed, Strength (used for AI workout generation)
+- **Notification toggles** — Workout Reminders, Performance Alerts, Coach Messages, Weekly Report
+- **Dark / Light mode toggle**
+- **Change password** with current + new + confirm fields
+- Live sync — avatar and name update in the navbar instantly on save
 
 ### 👨‍🏫 Coach Dashboard
 - Coaches can list **all registered athletes**
@@ -68,6 +84,7 @@
 - Fully **responsive** — mobile sidebar + desktop top navbar
 - Dark / Light mode with system preference detection
 - Animated auth layout with floating background gradients
+- Skeleton loading states on all data-fetching pages
 
 ---
 
@@ -76,10 +93,10 @@
 ### Frontend
 | Technology | Purpose |
 |---|---|
-| React 18 (JSX) | UI framework |
+| React 19 (JSX) | UI framework |
 | Vite | Build tool & dev server |
 | Framer Motion | Animations & transitions |
-| Recharts | Data visualization (area charts) |
+| Recharts | Data visualization (Line, Bar, Radar, Area charts) |
 | Lucide React | Icon library |
 | Axios | API communication |
 | React Router DOM | Client-side routing |
@@ -89,14 +106,15 @@
 | Technology | Purpose |
 |---|---|
 | Node.js | JavaScript runtime |
-| Express.js | Web framework |
+| Express.js v5 | Web framework |
 | MongoDB | NoSQL database |
-| Mongoose | ODM for MongoDB |
+| Mongoose 9 | ODM for MongoDB |
 | JSON Web Tokens | Authentication |
 | bcryptjs | Password hashing |
 | dotenv | Environment variables |
 | cors | Cross-origin resource sharing |
 | express-async-handler | Async error handling |
+| nodemon | Dev server hot-reload |
 
 ---
 
@@ -104,66 +122,70 @@
 
 ```
 Apex-AI/
-├── index.html                   # Vite entry point
-├── vite.config.js               # Vite configuration
-├── package.json                 # Frontend dependencies
+├── index.html                    # Vite entry point
+├── vite.config.js                # Vite configuration
+├── package.json                  # Frontend dependencies
 │
 ├── src/
-│   ├── main.jsx                 # React app entry
-│   ├── App.jsx                  # Root app with routing
-│   ├── index.css                # Global styles + Tailwind
+│   ├── main.jsx                  # React app entry
+│   ├── App.jsx                   # Root app with routing
+│   ├── index.css                 # Global styles + Tailwind
 │   │
 │   ├── components/
-│   │   ├── ThemeProvider.jsx    # Dark/Light mode context
-│   │   ├── Navbar.jsx           # Landing page navigation
-│   │   ├── Hero.jsx             # Landing hero section
-│   │   ├── Features.jsx         # Feature showcase
-│   │   ├── HowItWorks.jsx       # Process walkthrough
-│   │   ├── Testimonials.jsx     # User testimonials
-│   │   ├── Footer.jsx           # Site footer
-│   │   └── WorkoutTimerModal.jsx# Animated workout timer
+│   │   ├── ThemeProvider.jsx     # Dark/Light mode context
+│   │   ├── Navbar.jsx            # Auth-aware landing page nav
+│   │   ├── Hero.jsx              # Landing hero section
+│   │   ├── Features.jsx          # Feature showcase
+│   │   ├── HowItWorks.jsx        # Process walkthrough
+│   │   ├── Testimonials.jsx      # User testimonials
+│   │   ├── Footer.jsx            # Site footer
+│   │   └── WorkoutTimerModal.jsx # Animated workout timer
 │   │
 │   ├── layouts/
-│   │   ├── AuthLayout.jsx       # Split-screen auth wrapper
-│   │   └── DashboardLayout.jsx  # Sidebar + top navbar shell
+│   │   ├── AuthLayout.jsx        # Split-screen auth wrapper
+│   │   └── DashboardLayout.jsx   # Sidebar + top navbar shell
 │   │
 │   ├── pages/
-│   │   ├── Login.jsx            # Login form with JWT auth
-│   │   ├── Signup.jsx           # Signup with role selection
-│   │   ├── Dashboard.jsx        # Main analytics dashboard
-│   │   └── Workouts.jsx         # AI training plan page
+│   │   ├── Login.jsx             # Login form with JWT auth
+│   │   ├── Signup.jsx            # Signup with role selection
+│   │   ├── Dashboard.jsx         # Main analytics dashboard
+│   │   ├── Workouts.jsx          # AI training plan page
+│   │   ├── Analytics.jsx         # Performance analytics charts
+│   │   └── Settings.jsx          # Profile & settings page
 │   │
 │   └── lib/
-│       └── utils.js             # Utility helpers (cn)
+│       └── utils.js              # Utility helpers (cn)
 │
 └── server/
-    ├── server.js                # Express app & middleware
-    ├── package.json             # Backend dependencies
-    ├── .env                     # Environment variables (not in git)
+    ├── server.js                 # Express app & middleware
+    ├── package.json              # Backend dependencies
+    ├── .env                      # Environment variables (not in git)
     │
     ├── config/
-    │   └── db.js                # MongoDB connection setup
+    │   └── db.js                 # MongoDB connection setup
     │
     ├── models/
-    │   ├── User.js              # User schema (name, email, role)
-    │   ├── Performance.js       # Daily performance logs
-    │   ├── Workout.js           # Workout plans + exercises
-    │   └── Feedback.js          # Coach feedback schema
+    │   ├── User.js               # User schema (name, email, role, profile, stats)
+    │   ├── Performance.js        # Daily performance logs
+    │   ├── Workout.js            # Workout plans + exercises
+    │   └── Feedback.js           # Coach feedback schema
     │
     ├── controllers/
-    │   ├── authController.js    # Register & login logic
-    │   ├── performanceController.js # Analytics CRUD
-    │   ├── trainingController.js# AI workout generation
-    │   └── coachController.js   # Coach management APIs
+    │   ├── authController.js     # Register & login logic
+    │   ├── performanceController.js # Analytics CRUD + monthly + radar
+    │   ├── trainingController.js # AI workout generation
+    │   ├── coachController.js    # Coach management APIs
+    │   └── profileController.js  # Profile get/update/password
     │
     ├── routes/
-    │   ├── authRoutes.js        # /api/auth/*
-    │   ├── performanceRoutes.js # /api/performance/*
-    │   ├── trainingRoutes.js    # /api/training/*
-    │   └── coachRoutes.js       # /api/coach/*
+    │   ├── authRoutes.js         # /api/auth/*
+    │   ├── performanceRoutes.js  # /api/performance/*
+    │   ├── trainingRoutes.js     # /api/training/*
+    │   ├── coachRoutes.js        # /api/coach/*
+    │   └── profileRoutes.js      # /api/profile/*
     │
     └── middleware/
-        └── authMiddleware.js    # JWT protect + coachGuard
+        └── authMiddleware.js     # JWT protect + coachGuard
 ```
 
 ---
@@ -201,9 +223,9 @@ cp .env.example .env  # or create manually — see Environment Variables below
 Start the backend server:
 
 ```bash
-node server.js
+npm start           # production
 # or with hot-reload:
-npx nodemon server.js
+npm run dev
 ```
 
 The backend will start at **http://localhost:5001**
@@ -329,18 +351,6 @@ Log a daily performance entry.
 }
 ```
 
-**Response `201`:**
-```json
-{
-  "_id": "...",
-  "user": "64a...",
-  "aiScore": 87,
-  "trainingLoad": 650,
-  "injuryRisk": "Low",
-  "date": "2026-02-21T00:00:00.000Z"
-}
-```
-
 ---
 
 #### `GET /api/performance/:userId`
@@ -350,7 +360,6 @@ Get the last 7 days of performance, grouped by weekday for chart rendering.
 ```json
 [
   { "id": "...", "day": "Mon", "score": 72, "load": 550 },
-  { "id": "...", "day": "Tue", "score": 85, "load": 700 },
   { "id": "...", "day": "Sat", "score": 95, "load": 850 }
 ]
 ```
@@ -368,6 +377,37 @@ Get the latest performance snapshot for dashboard cards.
   "injuryRisk": "Low",
   "lastUpdated": "2026-02-21T07:12:26.580Z"
 }
+```
+
+---
+
+#### `GET /api/performance/monthly/:userId`
+Get current vs previous month comparison with % changes.
+
+**Response `200`:**
+```json
+{
+  "thisMonth": { "sessions": 18, "avgScore": 86, "avgLoad": 640, "injuryRisk": "Low" },
+  "lastMonth":  { "sessions": 14, "avgScore": 79, "avgLoad": 590, "injuryRisk": "Low" },
+  "changes":    { "sessions": 29, "avgScore": 9,  "avgLoad": 8 }
+}
+```
+
+---
+
+#### `GET /api/performance/radar/:userId`
+Get skill radar chart data derived from workouts and performance history.
+
+**Response `200`:**
+```json
+[
+  { "skill": "Endurance",    "value": 84 },
+  { "skill": "Strength",     "value": 71 },
+  { "skill": "Speed",        "value": 77 },
+  { "skill": "Recovery",     "value": 89 },
+  { "skill": "Consistency",  "value": 78 },
+  { "skill": "Mental Focus", "value": 93 }
+]
 ```
 
 ---
@@ -393,44 +433,10 @@ Generate a personalized AI training plan based on user stats.
 - Duration: Endurance = 60 min, others = 45 min
 - Calories: Endurance = 600 kcal, others = 450 kcal
 
-**Response `201`:**
-```json
-{
-  "todayWorkout": {
-    "_id": "...",
-    "name": "Endurance Focus Training",
-    "day": "Today",
-    "duration": 60,
-    "intensity": "Medium",
-    "calories": 600,
-    "description": "AI optimized routine...",
-    "tags": ["Endurance", "Full Body", "AI Generated"],
-    "exercises": [
-      { "name": "Warm Up / Stretching", "duration": 300, "sets": 1 },
-      { "name": "Long Run", "duration": 1800, "sets": 3 },
-      { "name": "Cool Down", "duration": 300, "sets": 1 }
-    ],
-    "status": "Pending"
-  },
-  "upcomingWorkouts": [
-    { "name": "Active Recovery & Mobility", "day": "Tomorrow", "duration": 30, "intensity": "Low" },
-    { "name": "Core Stability", "day": "Wednesday", "duration": 40, "intensity": "Medium" }
-  ]
-}
-```
-
 ---
 
 #### `GET /api/training/:userId`
 Fetch active (pending) training plan for a user.
-
-**Response `200`:**
-```json
-{
-  "todayWorkout": { ... },
-  "upcomingWorkouts": [ ... ]
-}
-```
 
 ---
 
@@ -445,8 +451,6 @@ Mark a workout as completed.
 }
 ```
 
-**Response `200`:** Returns the updated workout document.
-
 ---
 
 ### Coach Routes
@@ -456,71 +460,73 @@ Mark a workout as completed.
 #### `GET /api/coach/athletes`
 List all registered athletes.
 
-**Response `200`:**
-```json
-[
-  { "_id": "...", "name": "Vivek Kumar", "email": "vivek@example.com", "role": "athlete" },
-  { "_id": "...", "name": "Test Athlete", "email": "test@example.com", "role": "athlete" }
-]
-```
-
----
-
 #### `GET /api/coach/performance/:athleteId`
 View an athlete's weekly performance chart data.
-
-**Response `200`:**
-```json
-[
-  { "day": "Mon", "score": 72, "load": 550 },
-  { "day": "Sat", "score": 90, "load": 800 }
-]
-```
-
----
 
 #### `POST /api/coach/assign-training`
 Assign a custom training plan to an athlete.
 
-**Request Body:**
-```json
-{
-  "athleteId": "64a...",
-  "name": "Coach Assigned Elite Routine",
-  "day": "Tomorrow",
-  "duration": 90,
-  "intensity": "High",
-  "calories": 800,
-  "description": "Custom game-day prep.",
-  "tags": ["Elite", "Assigned"]
-}
-```
-
-**Response `201`:** Returns the created workout document.
+#### `POST /api/coach/feedback`
+Submit feedback (rating 1–5 + comments) for an athlete.
 
 ---
 
-#### `POST /api/coach/feedback`
-Submit feedback for an athlete.
+### Profile Routes
+
+**Base URL:** `/api/profile` | 🔒 Requires JWT
+
+#### `GET /api/profile/me`
+Get the current user's full profile.
+
+**Response `200`:**
+```json
+{
+  "_id": "64a...",
+  "name": "Vivek Kumar",
+  "email": "vivek@example.com",
+  "role": "athlete",
+  "bio": "Sprinter and fitness enthusiast",
+  "sport": "Running",
+  "goals": ["Run 5km under 25min", "Improve VO2 max"],
+  "profileImage": "<base64 string>",
+  "stats": { "stamina": 80, "speed": 70, "strength": 65 },
+  "notifications": {
+    "workoutReminders": true,
+    "performanceAlerts": true,
+    "coachMessages": true,
+    "weeklyReport": false
+  }
+}
+```
+
+---
+
+#### `PUT /api/profile/me`
+Update profile fields (any combination of the fields below).
 
 **Request Body:**
 ```json
 {
-  "athleteId": "64a...",
-  "rating": 5,
-  "comments": "Great progress on endurance this week!"
+  "name": "Vivek Kumar",
+  "bio": "Updated bio",
+  "sport": "Running",
+  "goals": ["Run 5km under 25min"],
+  "profileImage": "<base64 data URL>",
+  "stats": { "stamina": 85, "speed": 75, "strength": 70 },
+  "notifications": { "weeklyReport": true }
 }
 ```
 
-**Response `201`:**
+---
+
+#### `PUT /api/profile/password`
+Change the account password.
+
+**Request Body:**
 ```json
 {
-  "_id": "...",
-  "coach": "64a...",
-  "athlete": "64a...",
-  "rating": 5,
-  "comments": "Great progress on endurance this week!",
-  "date": "2026-02-21T07:18:36.083Z"
+  "currentPassword": "oldpassword",
+  "newPassword": "newpassword123"
 }
 ```
 
@@ -530,13 +536,13 @@ Submit feedback for an athlete.
 
 | Route | Component | Description |
 |---|---|---|
-| `/` | Landing Page | Hero, Features, Testimonials |
+| `/` | Landing Page | Hero, Features, Testimonials — auth-aware navbar |
 | `/login` | `Login.jsx` | JWT login form |
 | `/signup` | `Signup.jsx` | Signup with role selection |
 | `/dashboard` | `Dashboard.jsx` | Performance overview + charts |
-| `/dashboard/workouts` | `Workouts.jsx` | AI training plan + timer |
-| `/dashboard/analytics` | Placeholder | Analytics (future) |
-| `/dashboard/settings` | Placeholder | Settings (future) |
+| `/dashboard/workouts` | `Workouts.jsx` | AI training plan + workout timer |
+| `/dashboard/analytics` | `Analytics.jsx` | Line, Bar, Radar charts + monthly comparison |
+| `/dashboard/settings` | `Settings.jsx` | Profile image, bio, sport, goals, notifications |
 
 ---
 
@@ -548,6 +554,8 @@ Submit feedback for an athlete.
 | Log performance | ✅ | ❌ |
 | Generate training plan | ✅ | ❌ |
 | View own workout timer | ✅ | ❌ |
+| View analytics charts | ✅ | ✅ |
+| Edit own profile | ✅ | ✅ |
 | List all athletes | ❌ | ✅ |
 | View athlete performance | ❌ | ✅ |
 | Assign training to athlete | ❌ | ✅ |
