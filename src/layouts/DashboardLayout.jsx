@@ -31,19 +31,19 @@ export function DashboardLayout() {
     const location = useLocation()
     const navigate = useNavigate()
 
-    const userInfoString = localStorage.getItem('userInfo');
-    const userInfo = userInfoString ? JSON.parse(userInfoString) : null;
-    const userName = userInfo?.name || 'Marcus Johnson';
+    const userInfoString = localStorage.getItem('userInfo')
+    const userInfo = userInfoString ? JSON.parse(userInfoString) : null
+    const userName = userInfo?.name || 'Athlete'
     const userShortName = userInfo?.name
         ? `${userInfo.name.split(' ')[0]} ${userInfo.name.split(' ').length > 1 ? userInfo.name.split(' ')[1][0] + '.' : ''}`.trim()
-        : 'Marcus J.';
-    const userEmail = userInfo?.email || 'athlete@apexai.com';
+        : 'Athlete'
+    const userEmail = userInfo?.email || ''
 
     const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark")
 
     const handleSignOut = () => {
-        localStorage.removeItem('userInfo');
-        navigate('/login');
+        localStorage.removeItem('userInfo')
+        navigate('/login')
     }
 
     return (

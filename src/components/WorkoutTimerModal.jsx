@@ -9,24 +9,7 @@ import {
     Flame
 } from "lucide-react"
 
-interface Exercise {
-    id: string
-    name: string
-    duration: number // in seconds
-    reps?: number
-    sets?: number
-    currentSet?: number
-    image?: string
-}
-
-interface WorkoutTimerModalProps {
-    isOpen: boolean
-    onClose: () => void
-    workoutName: string
-    exercises: Exercise[]
-}
-
-export function WorkoutTimerModal({ isOpen, onClose, workoutName, exercises }: WorkoutTimerModalProps) {
+export function WorkoutTimerModal({ isOpen, onClose, workoutName, exercises }) {
     const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0)
     const [timeLeft, setTimeLeft] = useState(0)
     const [isActive, setIsActive] = useState(false)
@@ -45,7 +28,7 @@ export function WorkoutTimerModal({ isOpen, onClose, workoutName, exercises }: W
     }, [isOpen, exercises, isWorkoutComplete])
 
     useEffect(() => {
-        let interval: ReturnType<typeof setInterval>
+        let interval
         if (isActive && timeLeft > 0) {
             interval = setInterval(() => {
                 setTimeLeft((time) => time - 1)
@@ -62,7 +45,7 @@ export function WorkoutTimerModal({ isOpen, onClose, workoutName, exercises }: W
         if (currentExerciseIndex < totalExercises - 1) {
             setCurrentExerciseIndex((prev) => prev + 1)
             setTimeLeft(exercises[currentExerciseIndex + 1].duration)
-            setIsActive(true) // Auto-start next
+            setIsActive(true)
         } else {
             setIsActive(false)
             setIsWorkoutComplete(true)
@@ -75,7 +58,7 @@ export function WorkoutTimerModal({ isOpen, onClose, workoutName, exercises }: W
         onClose()
     }
 
-    const formatTime = (seconds: number) => {
+    const formatTime = (seconds) => {
         const mins = Math.floor(seconds / 60)
         const secs = seconds % 60
         return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`

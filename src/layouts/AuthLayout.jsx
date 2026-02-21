@@ -2,13 +2,7 @@ import { motion } from "framer-motion"
 import { Activity } from "lucide-react"
 import { Link } from "react-router-dom"
 
-interface AuthLayoutProps {
-    children: React.ReactNode
-    title: string
-    subtitle: string
-}
-
-export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
+export function AuthLayout({ children, title, subtitle }) {
     return (
         <div className="min-h-screen flex selection:bg-brand-500/30">
             {/* Left Form Area */}
@@ -36,7 +30,6 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
 
             {/* Right Promotional Image Area */}
             <div className="hidden lg:flex flex-1 relative bg-zinc-900 border-l border-border/10 overflow-hidden items-center justify-center">
-                {/* Animated Gradient Grids Background */}
                 <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay z-10" />
                 <motion.div
                     animate={{
@@ -80,11 +73,11 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
                         <div className="flex items-center justify-center gap-4">
                             <img
                                 src="https://i.pravatar.cc/150?img=11"
-                                alt="Marcus Johnson"
+                                alt="Profile"
                                 className="w-12 h-12 rounded-full border-2 border-brand-500"
                             />
                             <div className="text-left">
-                                <p className="text-white font-semibold">Marcus Johnson</p>
+                                <p className="text-white font-semibold">Elite Athlete</p>
                                 <p className="text-white/60 text-sm">Pro Sprinter</p>
                             </div>
                         </div>
